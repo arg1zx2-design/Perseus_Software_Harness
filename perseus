@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lançador do Perseus: corre o JAR já compilado e indica onde está o repositório (PERSEUS_HOME).
+# Resolve links simbólicos, para poder ser chamado de qualquer pasta através do PATH.
+set -euo pipefail
+
+SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
+PERSEUS_HOME="$(dirname "${SCRIPT}")"
+export PERSEUS_HOME
+JAR="${PERSEUS_HOME}/target/perseus.jar"
+
+if [ ! -f "${JAR}" ]; then
+  echo "O Perseus ainda não foi compilado. Corre, na pasta ${PERSEUS_HOME}: ./mvnw -q package -DskipTests" >&2
+  exit 1
+fi
+
+exec java -jar "${JAR}" "$@"
