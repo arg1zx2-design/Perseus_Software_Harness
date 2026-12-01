@@ -35,8 +35,7 @@ final class Shell {
      * @return 0 se terminou normalmente, 1 se falhou a ler o terminal
      */
     int run() {
-        String version = commandLine.getCommandSpec().version()[0];
-        out.println(version.replace(BRAND, brand())
+        out.println(brand() + " " + VersionProvider.current()
                 + ". Escreve 'help' para ver os comandos e 'exit' para sair.");
         try {
             while (true) {
