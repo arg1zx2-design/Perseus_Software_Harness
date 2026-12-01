@@ -1,0 +1,13 @@
+# Resultados do build (Maven)
+target/
+
+# Registos das sessões do agente Perseus (podem conter pedidos e código enviados ao Gemini)
+.perseus/
+
+# Credenciais locais
+.env
+
+# IDEs
+.idea/
+*.iml
+.vscode/

@@ -5,7 +5,11 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import picocli.CommandLine;
+import pt.fc.harness.exec.ProcessRunner;
+import pt.fc.harness.exec.SystemProcessRunner;
+import pt.fc.harness.project.PerseusHome;
 
 /**
  * Ponto de entrada do Perseus.
@@ -24,8 +28,10 @@ public final class Main {
         PrintWriter out = new PrintWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8), true);
         PrintWriter err = new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8), true);
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-        boolean color = colorAllowed(System.console() != null, System.getenv("NO_COLOR"));
-        System.exit(run(args, in, out, err, color));
+        boolean interactive = System.console() != null;
+        boolean color = colorAllowed(interactive, System.getenv("NO_COLOR"));
+        PerseusHome home = PerseusHome.detect(System.getenv("PERSEUS_HOME"), Path.of(""));
+        System.exit(run(args, new Io(in, out, err, interactive, color), home, new SystemProcessRunner()));
     }
 
     /**
@@ -44,19 +50,32 @@ public final class Main {
      * Sem argumentos abre o terminal interativo; com argumentos executa um único comando.
      *
      * @param args argumentos da linha de comandos
-     * @param in origem das linhas escritas no terminal interativo
-     * @param out destino da saída normal
-     * @param err destino das mensagens de erro
-     * @param color {@code true} para mostrar o nome "perseus" a amarelo no terminal interativo
-     * @return código de saída: 0 em sucesso, 2 para uso incorreto
+     * @param io entrada, saídas e características do terminal
+     * @param home localização do Perseus (template)
+     * @param runner executor de processos externos (git)
+     * @return código de saída: 0 em sucesso, 1 em erro, 2 para uso incorreto
      */
-    static int run(String[] args, BufferedReader in, PrintWriter out, PrintWriter err, boolean color) {
+    static int run(String[] args, Io io, PerseusHome home, ProcessRunner runner) {
         CommandLine cmd = new CommandLine(new PerseusCommand());
-        cmd.setOut(out);
-        cmd.setErr(err);
+        cmd.addSubcommand(new NewCommand(home, runner, io.in(), io.interactive()));
+        // setOut/setErr depois de registar os subcomandos, para se aplicarem também a eles.
+        cmd.setOut(io.out());
+        cmd.setErr(io.err());
         if (args.length == 0) {
-            return new Shell(cmd, in, out, err, color).run();
+            return new Shell(cmd, io.in(), io.out(), io.err(), io.color()).run();
         }
         return cmd.execute(args);
+    }
+
+    /**
+     * Entrada e saídas do Perseus, agrupadas para não passar cinco parâmetros soltos.
+     *
+     * @param in origem das linhas escritas pelo utilizador
+     * @param out destino da saída normal
+     * @param err destino das mensagens de erro
+     * @param interactive {@code true} se há um terminal real (permite fazer perguntas)
+     * @param color {@code true} para mostrar o nome "perseus" a amarelo no terminal interativo
+     */
+    record Io(BufferedReader in, PrintWriter out, PrintWriter err, boolean interactive, boolean color) {
     }
 }
