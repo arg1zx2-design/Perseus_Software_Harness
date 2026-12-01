@@ -8,7 +8,9 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import pt.fc.harness.project.PerseusHome;
 
 class MainTest {
 
@@ -24,7 +26,8 @@ class MainTest {
 
     private int runWithColor(String input, boolean color, String... args) {
         BufferedReader in = new BufferedReader(new StringReader(input));
-        return Main.run(args, in, new PrintWriter(out), new PrintWriter(err), color);
+        Main.Io io = new Main.Io(in, new PrintWriter(out), new PrintWriter(err), false, color);
+        return Main.run(args, io, PerseusHome.detect(null, Path.of("")), new FakeProcessRunner());
     }
 
     private int runShell(String input) {
@@ -44,9 +47,15 @@ class MainTest {
     }
 
     @Test
-    void versionOptionShowsVersion() {
+    void versionOptionShowsVersionFromPom() {
         assertEquals(EXIT_OK, run("", "--version"));
-        assertTrue(out.toString().contains("0.1.0"));
+        assertTrue(out.toString().contains("perseus 0.1.0"), out.toString());
+    }
+
+    @Test
+    void helpListsNewCommand() {
+        assertEquals(EXIT_OK, run("", "help"));
+        assertTrue(out.toString().contains("new"));
     }
 
     @Test
