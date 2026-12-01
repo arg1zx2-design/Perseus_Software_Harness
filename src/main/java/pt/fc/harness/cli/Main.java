@@ -7,7 +7,6 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import picocli.CommandLine;
-import pt.fc.harness.exec.ProcessRunner;
 import pt.fc.harness.exec.SystemProcessRunner;
 import pt.fc.harness.project.PerseusHome;
 
@@ -31,7 +30,9 @@ public final class Main {
         boolean interactive = System.console() != null;
         boolean color = colorAllowed(interactive, System.getenv("NO_COLOR"));
         PerseusHome home = PerseusHome.detect(System.getenv("PERSEUS_HOME"), Path.of(""));
-        System.exit(run(args, new Io(in, out, err, interactive, color), home, new SystemProcessRunner()));
+        Path mavenCache = Path.of(System.getProperty("user.home"), ".cache", "perseus", "m2");
+        Context context = new Context(home, new SystemProcessRunner(), System.getenv(), mavenCache);
+        System.exit(run(args, new Io(in, out, err, interactive, color), context));
     }
 
     /**
@@ -51,13 +52,14 @@ public final class Main {
      *
      * @param args argumentos da linha de comandos
      * @param io entrada, saídas e características do terminal
-     * @param home localização do Perseus (template)
-     * @param runner executor de processos externos (git)
-     * @return código de saída: 0 em sucesso, 1 em erro, 2 para uso incorreto
+     * @param context dependências dos comandos (localização, processos, ambiente)
+     * @return código de saída do comando (0 em sucesso; ver a ajuda de cada comando)
      */
-    static int run(String[] args, Io io, PerseusHome home, ProcessRunner runner) {
+    static int run(String[] args, Io io, Context context) {
         CommandLine cmd = new CommandLine(new PerseusCommand());
-        cmd.addSubcommand(new NewCommand(home, runner, io.in(), io.interactive()));
+        cmd.addSubcommand(new NewCommand(context.home(), context.runner(), io.in(), io.interactive()));
+        cmd.addSubcommand(new CheckCommand(context));
+        cmd.addSubcommand(new DoctorCommand(context, Runtime.version().feature()));
         // setOut/setErr depois de registar os subcomandos, para se aplicarem também a eles.
         cmd.setOut(io.out());
         cmd.setErr(io.err());

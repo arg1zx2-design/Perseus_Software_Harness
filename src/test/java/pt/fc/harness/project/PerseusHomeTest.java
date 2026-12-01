@@ -23,6 +23,19 @@ class PerseusHomeTest {
     }
 
     @Test
+    void findsDockerfileFolder() {
+        PerseusHome home = PerseusHome.detect(null, Path.of(""));
+        assertEquals(Path.of("").toAbsolutePath().resolve("docker"), home.dockerDir());
+    }
+
+    @Test
+    void missingDockerfileGivesClearError(@TempDir Path empty) {
+        PerseusHome home = PerseusHome.detect(empty.toString(), Path.of(""));
+        IllegalStateException e = assertThrows(IllegalStateException.class, home::dockerDir);
+        assertEquals(true, e.getMessage().contains("Dockerfile"));
+    }
+
+    @Test
     void missingTemplateGivesClearError(@TempDir Path empty) {
         PerseusHome home = PerseusHome.detect(empty.toString(), Path.of(""));
         IllegalStateException e = assertThrows(IllegalStateException.class, home::templateDir);
