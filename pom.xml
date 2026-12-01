@@ -135,7 +135,9 @@
           <configLocation>${project.basedir}/config/checkstyle.xml</configLocation>
           <includeTestSourceDirectory>true</includeTestSourceDirectory>
           <consoleOutput>true</consoleOutput>
-          <failsOnError>true</failsOnError>
+          <!-- Falha o build com violações de severidade "error" (failOnViolation, por omissão true).
+               Não se usa failsOnError: fixá-lo no POM impediria o perseus check de pedir
+               -Dcheckstyle.failOnViolation=false para recolher todos os relatórios de uma vez. -->
           <violationSeverity>error</violationSeverity>
         </configuration>
         <executions>
