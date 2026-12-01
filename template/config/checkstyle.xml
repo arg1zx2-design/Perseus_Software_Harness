@@ -8,20 +8,44 @@
 
   <module name="FileTabCharacter"/>
   <module name="NewlineAtEndOfFile"/>
+  <module name="LineLength">
+    <property name="max" value="120"/>
+    <property name="ignorePattern" value="^(package|import) .*|https?://"/>
+  </module>
 
   <module name="TreeWalker">
+    <!-- Imports -->
     <module name="UnusedImports"/>
     <module name="AvoidStarImport"/>
+
+    <!-- Nomes (convenções Java; sem acentos nos identificadores) -->
+    <module name="PackageName"/>
+    <module name="TypeName"/>
+    <module name="MethodName"/>
+    <module name="ConstantName"/>
+    <module name="MemberName"/>
+    <module name="StaticVariableName"/>
+    <module name="ParameterName"/>
+    <module name="LocalVariableName"/>
+
+    <!-- Estrutura -->
     <module name="EmptyBlock"/>
     <module name="NeedBraces"/>
+    <module name="OneStatementPerLine"/>
+    <module name="WhitespaceAround"/>
+    <module name="FinalClass"/>
+    <module name="HideUtilityClassConstructor"/>
+
+    <!-- Correção -->
     <module name="EqualsHashCode"/>
     <module name="MissingSwitchDefault"/>
     <module name="SimplifyBooleanExpression"/>
     <module name="SimplifyBooleanReturn"/>
+
+    <!-- Estilo -->
     <module name="ModifierOrder"/>
     <module name="RedundantModifier"/>
     <module name="UpperEll"/>
     <module name="ArrayTypeStyle"/>
-    <module name="OneStatementPerLine"/>
   </module>
 </module>
