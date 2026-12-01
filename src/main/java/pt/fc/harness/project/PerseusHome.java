@@ -43,4 +43,19 @@ public final class PerseusHome {
         }
         return template;
     }
+
+    /**
+     * Pasta com o Dockerfile da imagem que executa o Maven.
+     *
+     * @return o caminho de {@code docker/}
+     * @throws IllegalStateException se o Dockerfile não existir nessa pasta
+     */
+    public Path dockerDir() {
+        Path docker = home.resolve("docker");
+        if (!Files.isRegularFile(docker.resolve("Dockerfile"))) {
+            throw new IllegalStateException("Dockerfile não encontrado em " + docker
+                    + ". Usa o launcher ./perseus ou define PERSEUS_HOME com a pasta do Perseus.");
+        }
+        return docker;
+    }
 }
