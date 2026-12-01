@@ -19,7 +19,12 @@ class MainTest {
     private final StringWriter err = new StringWriter();
 
     private int run(String input, String... args) {
-        return Main.run(args, new BufferedReader(new StringReader(input)), new PrintWriter(out), new PrintWriter(err));
+        return runWithColor(input, false, args);
+    }
+
+    private int runWithColor(String input, boolean color, String... args) {
+        BufferedReader in = new BufferedReader(new StringReader(input));
+        return Main.run(args, in, new PrintWriter(out), new PrintWriter(err), color);
     }
 
     private int runShell(String input) {
@@ -53,6 +58,21 @@ class MainTest {
     void noArgumentsOpensShellAndLeavesOnEndOfInput() {
         assertEquals(EXIT_OK, runShell(""));
         assertTrue(out.toString().contains("perseus>"));
+        assertFalse(out.toString().contains("\u001B"));
+    }
+
+    @Test
+    void shellShowsProgramNameInYellowWhenColorIsOn() {
+        assertEquals(EXIT_OK, runWithColor("", true));
+        assertTrue(out.toString().contains("\u001B[33mperseus\u001B[0m>"));
+    }
+
+    @Test
+    void colorOnlyOnRealTerminalWithoutNoColor() {
+        assertTrue(Main.colorAllowed(true, null));
+        assertTrue(Main.colorAllowed(true, ""));
+        assertFalse(Main.colorAllowed(true, "1"));
+        assertFalse(Main.colorAllowed(false, null));
     }
 
     @Test

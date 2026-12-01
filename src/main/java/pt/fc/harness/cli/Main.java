@@ -24,7 +24,19 @@ public final class Main {
         PrintWriter out = new PrintWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8), true);
         PrintWriter err = new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8), true);
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-        System.exit(run(args, in, out, err));
+        boolean color = colorAllowed(System.console() != null, System.getenv("NO_COLOR"));
+        System.exit(run(args, in, out, err, color));
+    }
+
+    /**
+     * Decide se se usam cores: só num terminal real e se a variável NO_COLOR não estiver definida.
+     *
+     * @param interactive {@code true} se o Perseus está ligado a um terminal
+     * @param noColor valor da variável de ambiente NO_COLOR (ou {@code null})
+     * @return {@code true} se podem usar-se cores
+     */
+    static boolean colorAllowed(boolean interactive, String noColor) {
+        return interactive && (noColor == null || noColor.isEmpty());
     }
 
     /**
@@ -35,14 +47,15 @@ public final class Main {
      * @param in origem das linhas escritas no terminal interativo
      * @param out destino da saída normal
      * @param err destino das mensagens de erro
+     * @param color {@code true} para mostrar o nome "perseus" a amarelo no terminal interativo
      * @return código de saída: 0 em sucesso, 2 para uso incorreto
      */
-    static int run(String[] args, BufferedReader in, PrintWriter out, PrintWriter err) {
+    static int run(String[] args, BufferedReader in, PrintWriter out, PrintWriter err, boolean color) {
         CommandLine cmd = new CommandLine(new PerseusCommand());
         cmd.setOut(out);
         cmd.setErr(err);
         if (args.length == 0) {
-            return new Shell(cmd, in, out, err).run();
+            return new Shell(cmd, in, out, err, color).run();
         }
         return cmd.execute(args);
     }
