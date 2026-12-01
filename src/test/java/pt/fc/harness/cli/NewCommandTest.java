@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import pt.fc.harness.exec.ProcessResult;
@@ -36,7 +37,11 @@ class NewCommandTest {
     private int run(String input, boolean interactive, ProcessRunner runner, String... args) {
         Main.Io io = new Main.Io(new BufferedReader(new StringReader(input)), new PrintWriter(out),
                 new PrintWriter(err), interactive, false);
-        return Main.run(args, io, PerseusHome.detect(null, Path.of("")), runner);
+        return Main.run(args, io, context(PerseusHome.detect(null, Path.of("")), runner));
+    }
+
+    private Context context(PerseusHome home, ProcessRunner runner) {
+        return new Context(home, runner, Map.of(), workspace.resolve("m2"));
     }
 
     private int runNew(String input, boolean interactive, String... extraArgs) {
@@ -141,7 +146,7 @@ class NewCommandTest {
                 new PrintWriter(err), false, false);
         PerseusHome wrongHome = PerseusHome.detect(workspace.toString(), Path.of(""));
         assertEquals(EXIT_ERROR, Main.run(new String[] {"new", "--name", "Demo", "--dir", workspace.toString()},
-                io, wrongHome, git));
+                io, context(wrongHome, git)));
         assertTrue(err.toString().contains("Template não encontrado"));
     }
 }

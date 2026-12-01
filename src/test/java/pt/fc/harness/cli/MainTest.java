@@ -9,6 +9,7 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import pt.fc.harness.project.PerseusHome;
 
@@ -27,7 +28,9 @@ class MainTest {
     private int runWithColor(String input, boolean color, String... args) {
         BufferedReader in = new BufferedReader(new StringReader(input));
         Main.Io io = new Main.Io(in, new PrintWriter(out), new PrintWriter(err), false, color);
-        return Main.run(args, io, PerseusHome.detect(null, Path.of("")), new FakeProcessRunner());
+        Context context = new Context(PerseusHome.detect(null, Path.of("")), new FakeProcessRunner(), Map.of(),
+                Path.of("target/m2-nao-usado"));
+        return Main.run(args, io, context);
     }
 
     private int runShell(String input) {
@@ -53,9 +56,11 @@ class MainTest {
     }
 
     @Test
-    void helpListsNewCommand() {
+    void helpListsAllCommands() {
         assertEquals(EXIT_OK, run("", "help"));
         assertTrue(out.toString().contains("new"));
+        assertTrue(out.toString().contains("check"));
+        assertTrue(out.toString().contains("doctor"));
     }
 
     @Test
