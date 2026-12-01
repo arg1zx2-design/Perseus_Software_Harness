@@ -11,18 +11,22 @@ import picocli.CommandLine;
  */
 final class Shell {
 
-    private static final String PROMPT = "perseus> ";
+    private static final String BRAND = "perseus";
+    private static final String YELLOW = "\u001B[33m";
+    private static final String RESET = "\u001B[0m";
 
     private final CommandLine commandLine;
     private final BufferedReader in;
     private final PrintWriter out;
     private final PrintWriter err;
+    private final boolean color;
 
-    Shell(CommandLine commandLine, BufferedReader in, PrintWriter out, PrintWriter err) {
+    Shell(CommandLine commandLine, BufferedReader in, PrintWriter out, PrintWriter err, boolean color) {
         this.commandLine = commandLine;
         this.in = in;
         this.out = out;
         this.err = err;
+        this.color = color;
     }
 
     /**
@@ -31,11 +35,12 @@ final class Shell {
      * @return 0 se terminou normalmente, 1 se falhou a ler o terminal
      */
     int run() {
-        out.println(commandLine.getCommandSpec().version()[0]
+        String version = commandLine.getCommandSpec().version()[0];
+        out.println(version.replace(BRAND, brand())
                 + ". Escreve 'help' para ver os comandos e 'exit' para sair.");
         try {
             while (true) {
-                out.print(PROMPT);
+                out.print(brand() + "> ");
                 out.flush();
                 String line = in.readLine();
                 if (line == null) {
@@ -54,5 +59,13 @@ final class Shell {
             err.println("Erro ao ler o terminal: " + e.getMessage());
             return 1;
         }
+    }
+
+    /** A palavra "perseus", a amarelo se a cor estiver ativa. */
+    private String brand() {
+        if (color) {
+            return YELLOW + BRAND + RESET;
+        }
+        return BRAND;
     }
 }
