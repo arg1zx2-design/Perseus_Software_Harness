@@ -54,6 +54,18 @@ public final class ReportParser {
         return new CheckReport(sections, maven.exitCode(), maven.timedOut(), mavenErrors(maven.output()));
     }
 
+    /**
+     * Constrói um relatório só com a secção de testes (ferramenta {@code run_tests} do agente).
+     *
+     * @param projectDir pasta do projeto
+     * @param maven resultado do Maven
+     * @return o relatório
+     */
+    public CheckReport parseTests(Path projectDir, ProcessResult maven) {
+        Section tests = tests(projectDir.resolve("target").resolve("surefire-reports"));
+        return new CheckReport(List.of(tests), maven.exitCode(), maven.timedOut(), mavenErrors(maven.output()));
+    }
+
     /** Checkstyle: cada {@code <error>} de severidade "error" é uma violação que reprova o projeto. */
     Section checkstyle(Path report) {
         String name = "Estilo (Checkstyle)";

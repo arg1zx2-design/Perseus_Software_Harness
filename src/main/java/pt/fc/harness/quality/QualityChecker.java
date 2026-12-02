@@ -25,6 +25,16 @@ public final class QualityChecker {
             "-Djacoco.haltOnFailure=false",
             "clean", "verify");
 
+    /**
+     * Só compila e corre os testes ({@code clean test}), sem o Checkstyle, para dar ao agente uma
+     * resposta mais rápida do que o {@code verify} completo. Testes falhados não param o Maven:
+     * o resultado é lido dos relatórios do Surefire.
+     */
+    static final List<String> TEST_ARGUMENTS = List.of(
+            "-Dcheckstyle.skip=true",
+            "-Dmaven.test.failure.ignore=true",
+            "clean", "test");
+
     private static final int MAX_BUILD_OUTPUT_LINES = 20;
 
     private final DockerMavenRunner docker;
@@ -59,6 +69,25 @@ public final class QualityChecker {
     }
 
     /**
+     * Compila o projeto e corre só os testes, dentro do Docker.
+     *
+     * @param projectDir pasta do projeto
+     * @param progress recebe mensagens de progresso
+     * @return relatório com a secção de testes
+     * @throws IllegalArgumentException se a pasta não for um projeto Maven
+     * @throws DockerException se o Docker não estiver disponível ou a imagem não puder ser construída
+     * @throws IOException se não for possível executar o docker
+     */
+    public CheckReport runTests(Path projectDir, Consumer<String> progress) throws DockerException, IOException {
+        Path project = requireMavenProject(projectDir);
+        docker.serverVersion();
+        ensureImage(progress);
+        progress.accept("A correr 'mvn clean test' no contentor...");
+        ProcessResult maven = docker.runMaven(project, TEST_ARGUMENTS);
+        return parser.parseTests(project, maven);
+    }
+
+    /**
      * Constrói a imagem se ainda não existir.
      *
      * @param progress recebe mensagens de progresso
@@ -79,7 +108,14 @@ public final class QualityChecker {
         }
     }
 
-    static Path requireMavenProject(Path projectDir) {
+    /**
+     * Confirma que a pasta existe e tem um {@code pom.xml}.
+     *
+     * @param projectDir pasta do projeto
+     * @return o caminho absoluto normalizado
+     * @throws IllegalArgumentException se a pasta não existir ou não for um projeto Maven
+     */
+    public static Path requireMavenProject(Path projectDir) {
         Path project = projectDir.toAbsolutePath().normalize();
         if (!Files.isDirectory(project)) {
             throw new IllegalArgumentException("A pasta não existe: " + project);
