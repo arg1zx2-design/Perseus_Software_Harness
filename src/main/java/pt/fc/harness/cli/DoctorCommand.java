@@ -2,6 +2,7 @@ package pt.fc.harness.cli;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -9,6 +10,8 @@ import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
+import pt.fc.harness.agent.AgentException;
+import pt.fc.harness.agent.GeminiSettings;
 import pt.fc.harness.exec.ProcessResult;
 import pt.fc.harness.quality.DockerException;
 import pt.fc.harness.quality.DockerMavenRunner;
@@ -22,12 +25,12 @@ import pt.fc.harness.quality.DockerMavenRunner;
         mixinStandardHelpOptions = true,
         description = {
             "Verifica se o ambiente tem o necessário para usar o Perseus:",
-            "Java, Git, template, Docker, imagem de execução e chave da Gemini API.",
+            "Java, Git, template, Docker, imagem de execução e, para o agente,",
+            "instruções do Gemini, chave da Gemini API e modelo.",
             "Código de saída: 0 se o essencial está presente, 1 se falta algo."})
 final class DoctorCommand implements Callable<Integer> {
 
     static final int MIN_JAVA = 21;
-    static final List<String> API_KEY_VARIABLES = List.of("GOOGLE_API_KEY", "GEMINI_API_KEY");
     private static final Duration GIT_TIMEOUT = Duration.ofSeconds(10);
 
     @Spec
@@ -51,7 +54,9 @@ final class DoctorCommand implements Callable<Integer> {
         checkGit();
         checkTemplate();
         checkDocker();
+        checkPrompt();
         checkApiKey();
+        checkModel();
         out.println(missing
                 ? "Faltam requisitos (ver [FALTA] acima)."
                 : "Tudo pronto: 'new' e 'check' podem ser usados.");
@@ -112,9 +117,18 @@ final class DoctorCommand implements Callable<Integer> {
         }
     }
 
+    private void checkPrompt() {
+        try {
+            context.home().systemPrompt();
+            ok("Instruções do agente (prompts/gemini-system.md)");
+        } catch (IllegalStateException | UncheckedIOException e) {
+            warn(e.getMessage() + " O 'agent' não funciona sem este ficheiro.");
+        }
+    }
+
     /** Só diz se a chave existe e em que variável; o valor nunca é mostrado. */
     private void checkApiKey() {
-        for (String variable : API_KEY_VARIABLES) {
+        for (String variable : GeminiSettings.API_KEY_VARIABLES) {
             String value = context.env().get(variable);
             if (value != null && !value.isBlank()) {
                 ok("Chave da Gemini API definida em " + variable);
@@ -123,6 +137,14 @@ final class DoctorCommand implements Callable<Integer> {
         }
         warn("Chave da Gemini API não definida (GOOGLE_API_KEY ou GEMINI_API_KEY):"
                 + " 'new', 'check' e 'doctor' funcionam; 'agent' não.");
+    }
+
+    private void checkModel() {
+        try {
+            ok("Modelo " + GeminiSettings.model(context.env()) + " (Free Tier)");
+        } catch (AgentException e) {
+            warn(e.getMessage());
+        }
     }
 
     private void ok(String message) {

@@ -13,4 +13,31 @@ if [ ! -f "${JAR}" ]; then
   exit 1
 fi
 
+# Configuração local do agente: lê apenas GEMINI_API_KEY, GOOGLE_API_KEY e GEMINI_MODEL do ficheiro .env
+# (que está no .gitignore). O ficheiro não é executado como script. Uma variável já definida no terminal
+# tem prioridade sobre o .env. Para o Java a chave continua a chegar como variável de ambiente.
+ENV_FILE="${PERSEUS_HOME}/.env"
+if [ -f "${ENV_FILE}" ]; then
+  if [ -n "$(find "${ENV_FILE}" -perm /077 2>/dev/null)" ]; then
+    echo "Aviso: ${ENV_FILE} pode ser lido por outros utilizadores. Corre: chmod 600 ${ENV_FILE}" >&2
+  fi
+  while IFS= read -r line || [ -n "${line}" ]; do
+    line="${line%$'\r'}"
+    name="${line%%=*}"
+    value="${line#*=}"
+    case "${name}" in
+      GEMINI_API_KEY | GOOGLE_API_KEY | GEMINI_MODEL) ;;
+      *) continue ;;
+    esac
+    # Aspas à volta do valor são opcionais: GEMINI_API_KEY="..." ou GEMINI_API_KEY=...
+    if [[ "${value}" =~ ^\"(.*)\"$ || "${value}" =~ ^\'(.*)\'$ ]]; then
+      value="${BASH_REMATCH[1]}"
+    fi
+    if [ -z "${value}" ] || [ "${value}" = "coloca-aqui-a-tua-chave" ] || [ -n "${!name:-}" ]; then
+      continue
+    fi
+    export "${name}=${value}"
+  done < "${ENV_FILE}"
+fi
+
 exec java -jar "${JAR}" "$@"

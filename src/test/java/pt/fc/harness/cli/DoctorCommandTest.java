@@ -66,6 +66,14 @@ class DoctorCommandTest {
         assertTrue(text.contains("presente"));
         assertTrue(text.contains("[OK]     Chave da Gemini API definida em GOOGLE_API_KEY"));
         assertTrue(text.contains("Tudo pronto"));
+        assertTrue(text.contains("[OK]     Instruções do agente"));
+        assertTrue(text.contains("[OK]     Modelo gemini-3.8-flash (Free Tier)"));
+    }
+
+    @Test
+    void modelOutsideTheFreeTierIsAWarning() {
+        assertEquals(0, doctor(healthy(true), realHome(), Map.of("GEMINI_MODEL", "gemini-4-carbon"), 21));
+        assertTrue(out.toString().contains("[AVISO]  O modelo 'gemini-4-carbon'"));
     }
 
     @Test
@@ -119,6 +127,7 @@ class DoctorCommandTest {
         assertEquals(1, doctor(healthy(true), empty, Map.of(), 21));
         assertTrue(out.toString().contains("Template não encontrado"));
         assertTrue(out.toString().contains("Dockerfile não encontrado"));
+        assertTrue(out.toString().contains("[AVISO]  Instruções do agente não encontradas"));
     }
 
     @Test
