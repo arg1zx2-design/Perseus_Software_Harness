@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Exceções ao SpotBugs da harness. Cada entrada tem de ser justificada; o template não usa este ficheiro.
+-->
+<FindBugsFilter>
+  <!--
+    EI_EXPOSE_REP2 em Agent: o agente recebe colaboradores (AgentTools, AgentLog) e usa-os, não os copia.
+    Partilhar estes objetos é intencional (o comando fecha o log depois do agente terminar);
+    copiá-los não faria sentido, porque representam recursos (ficheiro de log, projeto).
+  -->
+  <Match>
+    <Class name="pt.fc.harness.agent.Agent"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+</FindBugsFilter>

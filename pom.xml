@@ -238,6 +238,8 @@
           <effort>Max</effort>
           <threshold>Medium</threshold>
           <failOnError>true</failOnError>
+          <!-- Exceções justificadas, uma a uma, em config/spotbugs-exclude.xml -->
+          <excludeFilterFile>${project.basedir}/config/spotbugs-exclude.xml</excludeFilterFile>
         </configuration>
         <executions>
           <execution>
