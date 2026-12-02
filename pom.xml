@@ -17,6 +17,8 @@
 
     <junit.version>5.11.3</junit.version>
     <picocli.version>4.7.6</picocli.version>
+    <!-- JSON dos pedidos e respostas da Gemini API (Interactions API, chamada por java.net.http) -->
+    <gson.version>2.15.0</gson.version>
     <!-- Limiares mínimos de cobertura (0.60 = 60%). Mudar só aqui. -->
     <jacoco.min.line.coverage>0.60</jacoco.min.line.coverage>
     <jacoco.min.branch.coverage>0.50</jacoco.min.branch.coverage>
@@ -39,6 +41,11 @@
       <groupId>info.picocli</groupId>
       <artifactId>picocli</artifactId>
       <version>${picocli.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>${gson.version}</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
@@ -231,6 +238,8 @@
           <effort>Max</effort>
           <threshold>Medium</threshold>
           <failOnError>true</failOnError>
+          <!-- Exceções justificadas, uma a uma, em config/spotbugs-exclude.xml -->
+          <excludeFilterFile>${project.basedir}/config/spotbugs-exclude.xml</excludeFilterFile>
         </configuration>
         <executions>
           <execution>

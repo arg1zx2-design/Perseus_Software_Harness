@@ -28,6 +28,13 @@
     <module name="ParameterName"/>
     <module name="LocalVariableName"/>
 
+    <!-- Javadoc da API pública: quando um método público ou protegido tem Javadoc, os @param e o
+         @return têm de corresponder à assinatura (ex.: "@param a" para o parâmetro a).
+         Não obriga a escrever Javadoc; métodos internos podem ter só um comentário curto. -->
+    <module name="JavadocMethod">
+      <property name="accessModifiers" value="public, protected"/>
+    </module>
+
     <!-- Estrutura -->
     <module name="EmptyBlock"/>
     <module name="NeedBraces"/>

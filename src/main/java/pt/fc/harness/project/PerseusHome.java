@@ -1,10 +1,13 @@
 package pt.fc.harness.project;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Localiza a pasta de instalação do Perseus (onde estão {@code template/} e, mais tarde, {@code prompts/}).
+ * Localiza a pasta de instalação do Perseus (onde estão {@code template/}, {@code docker/} e {@code prompts/}).
  * O launcher {@code ./perseus} define a variável {@code PERSEUS_HOME}; sem ela usa-se a pasta atual.
  */
 public final class PerseusHome {
@@ -57,5 +60,29 @@ public final class PerseusHome {
                     + ". Usa o launcher ./perseus ou define PERSEUS_HOME com a pasta do Perseus.");
         }
         return docker;
+    }
+
+    /**
+     * Instruções de sistema do agente, lidas de {@code prompts/gemini-system.md} em cada execução.
+     *
+     * @return o conteúdo do ficheiro
+     * @throws IllegalStateException se o ficheiro não existir ou estiver vazio
+     * @throws UncheckedIOException se não for possível ler o ficheiro
+     */
+    public String systemPrompt() {
+        Path prompt = home.resolve("prompts").resolve("gemini-system.md");
+        if (!Files.isRegularFile(prompt)) {
+            throw new IllegalStateException("Instruções do agente não encontradas em " + prompt
+                    + ". Usa o launcher ./perseus ou define PERSEUS_HOME com a pasta do Perseus.");
+        }
+        try {
+            String text = Files.readString(prompt, StandardCharsets.UTF_8);
+            if (text.isBlank()) {
+                throw new IllegalStateException("O ficheiro " + prompt + " está vazio.");
+            }
+            return text;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Não foi possível ler " + prompt, e);
+        }
     }
 }

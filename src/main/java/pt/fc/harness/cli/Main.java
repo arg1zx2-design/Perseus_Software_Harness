@@ -60,6 +60,7 @@ public final class Main {
         cmd.addSubcommand(new NewCommand(context.home(), context.runner(), io.in(), io.interactive()));
         cmd.addSubcommand(new CheckCommand(context));
         cmd.addSubcommand(new DoctorCommand(context, Runtime.version().feature()));
+        cmd.addSubcommand(new AgentCommand(context, io.in(), io.interactive()));
         // setOut/setErr depois de registar os subcomandos, para se aplicarem também a eles.
         cmd.setOut(io.out());
         cmd.setErr(io.err());

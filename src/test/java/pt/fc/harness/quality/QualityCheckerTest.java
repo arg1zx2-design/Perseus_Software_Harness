@@ -109,6 +109,18 @@ class QualityCheckerTest {
     }
 
     @Test
+    void runTestsOnlyCompilesAndTests() throws Exception {
+        ScriptedProcessRunner runner = fakeDocker(true, true);
+        CheckReport report = checker(runner).runTests(project, progress::add);
+
+        List<String> run = runner.find("docker", "run");
+        assertEquals(QualityChecker.TEST_ARGUMENTS, run.subList(run.size() - 4, run.size()));
+        assertEquals(1, report.sections().size());
+        assertEquals("Testes (JUnit)", report.sections().get(0).name());
+        assertTrue(report.passed());
+    }
+
+    @Test
     void verifyArgumentsKeepEveryCheckRunning() {
         assertEquals(List.of("-Dcheckstyle.failOnViolation=false", "-Dmaven.test.failure.ignore=true",
                 "-Djacoco.haltOnFailure=false", "clean", "verify"), QualityChecker.VERIFY_ARGUMENTS);

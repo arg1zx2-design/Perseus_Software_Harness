@@ -61,6 +61,7 @@ class MainTest {
         assertTrue(out.toString().contains("new"));
         assertTrue(out.toString().contains("check"));
         assertTrue(out.toString().contains("doctor"));
+        assertTrue(out.toString().contains("agent"));
     }
 
     @Test
