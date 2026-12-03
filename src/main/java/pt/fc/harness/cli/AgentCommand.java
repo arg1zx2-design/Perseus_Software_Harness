@@ -31,9 +31,9 @@ import pt.fc.harness.quality.QualityChecker;
         name = "agent",
         mixinStandardHelpOptions = true,
         description = {
-            "Pede ao Gemini (Free Tier) para realizar uma tarefa no projeto. O Gemini só pode listar,",
-            "ler e escrever ficheiros do projeto (cada escrita pede autorização), correr testes e",
-            "verificações em Docker e consultar o git (status/diff). Nunca faz commits.",
+            "Pede ao Gemini (Free Tier) para realizar uma tarefa no projeto.",
+            "O Gemini só pode listar, ler e escrever ficheiros do projeto (cada escrita pede autorização),",
+            "correr testes e verificações em Docker e consultar o git (status/diff). Nunca faz commits.",
             "Precisa da variável GOOGLE_API_KEY ou GEMINI_API_KEY; GEMINI_MODEL escolhe o modelo.",
             "Códigos de saída: 0 concluído, 1 erro do agente, 2 uso ou configuração incorretos,",
             "4 quota gratuita atingida."})
