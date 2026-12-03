@@ -1,0 +1,49 @@
+name: Release
+
+# Entrega contínua (Continuous Delivery): quando o grupo cria uma tag vX.Y.Z, o código dessa tag
+# é verificado, empacotado e publicado como Release no GitHub. Não há instalação automática em
+# nenhum servidor (isso seria Continuous Deployment).
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write   # necessário para criar a Release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Verificação completa da harness
+        run: ./mvnw -B verify
+
+      - name: Verificação completa do template
+        run: ./mvnw -B verify
+        working-directory: template
+
+      - name: A tag corresponde à versão do pom.xml
+        run: |
+          version="$(java -jar target/perseus.jar --version | awk '{print $2}')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::A tag ${GITHUB_REF_NAME} não corresponde à versão ${version} do pom.xml."
+            exit 1
+          fi
+
+      - name: Empacotar a distribuição
+        run: scripts/package-release.sh
+
+      - name: Publicar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" target/dist/perseus-*.zip target/dist/perseus-*.zip.sha256 \
+            --verify-tag --title "Perseus ${GITHUB_REF_NAME#v}" --generate-notes
