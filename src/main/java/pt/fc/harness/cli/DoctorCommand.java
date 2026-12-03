@@ -24,8 +24,8 @@ import pt.fc.harness.quality.DockerMavenRunner;
         name = "doctor",
         mixinStandardHelpOptions = true,
         description = {
-            "Verifica se o ambiente tem o necessário para usar o Perseus:",
-            "Java, Git, template, Docker, imagem de execução e, para o agente,",
+            "Diagnostica o ambiente e diz o que falta para usar o Perseus.",
+            "Verifica Java, Git, template, Docker, imagem de execução e, para o agente,",
             "instruções do Gemini, chave da Gemini API e modelo.",
             "Código de saída: 0 se o essencial está presente, 1 se falta algo."})
 final class DoctorCommand implements Callable<Integer> {

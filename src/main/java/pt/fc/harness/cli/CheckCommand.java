@@ -18,8 +18,8 @@ import pt.fc.harness.quality.DockerException;
         name = "check",
         mixinStandardHelpOptions = true,
         description = {
-            "Verifica um projeto dentro de Docker: compilação, testes (JUnit), cobertura (JaCoCo),",
-            "estilo (Checkstyle) e bugs prováveis (SpotBugs).",
+            "Verifica a qualidade de um projeto dentro de Docker.",
+            "Compilação, testes (JUnit), cobertura (JaCoCo), estilo (Checkstyle) e bugs prováveis (SpotBugs).",
             "Códigos de saída: 0 passou, 1 falhou, 2 uso incorreto, 3 problema com o Docker."})
 final class CheckCommand implements Callable<Integer> {
 
