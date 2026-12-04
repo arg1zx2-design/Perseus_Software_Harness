@@ -52,7 +52,7 @@ class MainTest {
     @Test
     void versionOptionShowsVersionFromPom() {
         assertEquals(EXIT_OK, run("", "--version"));
-        assertTrue(out.toString().contains("perseus 0.1.0"), out.toString());
+        assertTrue(out.toString().contains("perseus 1.0.0"), out.toString());
     }
 
     @Test

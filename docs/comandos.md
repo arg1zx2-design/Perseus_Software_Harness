@@ -15,7 +15,7 @@ estão `template/`, `docker/` e `prompts/`). `./perseus <comando> --help` mostra
 
 ```
 $ ./perseus
-perseus 0.1.0. Escreve 'help' para ver os comandos e 'exit' para sair.
+perseus 1.0.0. Escreve 'help' para ver os comandos e 'exit' para sair.
 perseus> new --name Demo
 perseus> check workspace/Demo
 perseus> exit
