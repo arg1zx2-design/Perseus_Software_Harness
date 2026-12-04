@@ -6,7 +6,7 @@
 
   <groupId>pt.fc.harness</groupId>
   <artifactId>perseus</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
   <name>perseus</name>
   <description>Perseus: harness de engenharia de software para projetos Java</description>
 
