@@ -1,8 +1,9 @@
 # Arquitetura
 
 O Perseus é uma aplicação de linha de comandos em Java 21, compilada com Maven para um jar
-(`target/perseus.jar`) com as bibliotecas em `target/lib/`. Tem duas dependências de execução:
-**picocli** (interface de linha de comandos) e **Gson** (JSON dos pedidos à Gemini API). Tudo o
+(`target/perseus.jar`) com as bibliotecas em `target/lib/`. Tem três dependências de execução:
+**picocli** (interface de linha de comandos), **Gson** (JSON dos pedidos à Gemini API) e **JLine**
+(setas e histórico no terminal interativo). Tudo o
 resto usa a biblioteca padrão do JDK (`ProcessBuilder`, `java.net.http`, `javax.xml`, NIO).
 
 ## Visão geral
@@ -28,7 +29,7 @@ flowchart LR
 
 | Pacote | Classes | Responsabilidade |
 |---|---|---|
-| `cli` | `Main`, `PerseusCommand`, `Shell`, `ArgSplitter`, `NewCommand`, `CheckCommand`, `DoctorCommand`, `AgentCommand`, `Confirmation`, `Context`, `VersionProvider` | Interface com o utilizador: comandos, terminal interativo, perguntas sim/não, códigos de saída. Não tem lógica de negócio |
+| `cli` | `Main`, `PerseusCommand`, `AjudaCommand`, `Shell`, `LineSource` (`TerminalLineSource` com JLine, `ReaderLineSource` sem), `ArgSplitter`, `NewCommand`, `CheckCommand`, `DoctorCommand`, `AgentCommand`, `Confirmation`, `Context`, `VersionProvider` | Interface com o utilizador: comandos, ajuda em português (`Ajuda.properties` e `AjudaCommand`), terminal interativo, perguntas sim/não, códigos de saída. Não tem lógica de negócio |
 | `project` | `ProjectSpec`, `ProjectGenerator`, `PerseusHome` | Validação do nome/groupId/pacote, cópia e adaptação do template, localização da instalação (`template/`, `docker/`, `prompts/`) |
 | `quality` | `DockerMavenRunner`, `QualityChecker`, `ReportParser`, `CheckReport`, `DockerException` | Único sítio onde o Maven é executado (sempre em Docker); leitura dos relatórios XML/CSV das ferramentas de qualidade |
 | `agent` | `Agent`, `AgentTools`, `PathGuard`, `GeminiClient`, `GeminiSettings`, `ModelClient`, `ModelResponse`, `Approver`, `LineDiff`, `AgentLog`, exceções | Agente Gemini: ciclo de function calling, ferramentas, proteção de caminhos, cliente HTTP, logs |

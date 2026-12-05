@@ -92,7 +92,7 @@ Free Tier, quotas e privacidade.
 
 ```
 perseus                  lançador (bash): define PERSEUS_HOME, lê o .env e corre o jar
-pom.xml                  build da harness (Java 21, picocli, Gson; JUnit, JaCoCo, Checkstyle, SpotBugs)
+pom.xml                  build da harness (Java 21, picocli, Gson, JLine; JUnit, JaCoCo, Checkstyle, SpotBugs)
 src/main/java/pt/fc/harness/
   cli/                   comandos (new, check, doctor, agent) e terminal interativo
   project/               geração de projetos a partir do template

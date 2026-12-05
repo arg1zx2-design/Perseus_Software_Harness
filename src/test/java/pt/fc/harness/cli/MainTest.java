@@ -93,19 +93,65 @@ class MainTest {
     @Test
     void shellExecutesHelpAndExits() {
         assertEquals(EXIT_OK, runShell("help\nexit\n"));
-        assertTrue(out.toString().contains("Usage: perseus"));
+        assertTrue(out.toString().contains("Utilização: perseus"));
     }
 
     @Test
     void shellStopsOnQuitAndIgnoresEmptyLines() {
         assertEquals(EXIT_OK, runShell("\n   \nquit\nhelp\n"));
-        assertFalse(out.toString().contains("Usage: perseus"));
+        assertFalse(out.toString().contains("Utilização: perseus"));
+    }
+
+    @Test
+    void shellStopsOnQ() {
+        assertEquals(EXIT_OK, runShell("q\nhelp\n"));
+        assertFalse(out.toString().contains("Utilização: perseus"));
+        assertTrue(out.toString().contains("'exit' ou 'q' para sair"));
+    }
+
+    @Test
+    void shellStopsOnExitWithSurroundingSpaces() {
+        assertEquals(EXIT_OK, runShell("  exit  \nhelp\n"));
+        assertFalse(out.toString().contains("Utilização: perseus"));
+    }
+
+    @Test
+    void helpIsInPortuguese() {
+        assertEquals(EXIT_OK, run("", "help"));
+        String help = out.toString();
+        assertTrue(help.contains("Utilização: perseus [-hV] [COMANDO]"), help);
+        assertTrue(help.contains("Comandos:"), help);
+        assertTrue(help.contains("Mostra esta ajuda e termina."), help);
+        assertTrue(help.contains("Mostra a lista de comandos ou a ajuda de um comando."), help);
+        for (String english : new String[] {"Usage:", "Commands:", "Show this help", "Print version",
+            "Display help", "COMMAND"}) {
+            assertFalse(help.contains(english), english);
+        }
+    }
+
+    @Test
+    void helpOfEachCommandIsInPortuguese() {
+        for (String command : new String[] {"help", "new", "check", "doctor", "agent"}) {
+            assertEquals(EXIT_OK, run("", "help", command));
+        }
+        String help = out.toString();
+        assertTrue(help.contains("Utilização: perseus check"), help);
+        assertTrue(help.contains("Comando cuja ajuda deve ser mostrada."), help);
+        assertFalse(help.contains("Usage:"), help);
+        assertFalse(help.contains("Show this help"), help);
+        assertFalse(help.contains("Print version"), help);
+    }
+
+    @Test
+    void helpOfUnknownCommandIsUsageError() {
+        assertEquals(EXIT_USAGE, run("", "help", "nao-existe"));
+        assertTrue(err.toString().contains("Comando desconhecido: 'nao-existe'."), err.toString());
     }
 
     @Test
     void shellReportsUnknownCommandAndKeepsRunning() {
         assertEquals(EXIT_OK, runShell("nao-existe\nhelp\nexit\n"));
         assertFalse(err.toString().isEmpty());
-        assertTrue(out.toString().contains("Usage: perseus"));
+        assertTrue(out.toString().contains("Utilização: perseus"));
     }
 }

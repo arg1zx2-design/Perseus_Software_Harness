@@ -15,14 +15,25 @@ estão `template/`, `docker/` e `prompts/`). `./perseus <comando> --help` mostra
 
 ```
 $ ./perseus
-perseus 1.0.0. Escreve 'help' para ver os comandos e 'exit' para sair.
+perseus 1.0.0. Escreve 'help' para ver os comandos e 'exit' ou 'q' para sair.
 perseus> new --name Demo
 perseus> check workspace/Demo
-perseus> exit
+perseus> q
 ```
 
 Aceita os mesmos comandos, sem o prefixo `perseus`. Os argumentos com espaços vão entre aspas
-(`agent workspace/Demo "explica o projeto"`). `exit`, `quit` ou Ctrl+D saem. As variáveis de
+(`agent workspace/Demo "explica o projeto"`).
+
+| Tecla / palavra | Efeito |
+|---|---|
+| ↑ / ↓ | Percorre os comandos já escritos nesta sessão |
+| ← / → | Move o cursor para corrigir a linha |
+| Ctrl+C | Apaga a linha que se está a escrever (durante um comando, interrompe o Perseus) |
+| `exit` ou `q` (ou Ctrl+D) | Sai do terminal interativo |
+
+O histórico fica só em memória e desaparece ao sair: não é gravado em disco, porque os pedidos ao
+agente podem conter informação do projeto. A edição de linha usa a biblioteca JLine e só existe
+num terminal real; em scripts (entrada redirecionada) as linhas são lidas tal como chegam. As variáveis de
 ambiente (chave, modelo) têm de estar definidas **antes** de abrir o terminal interativo (ou no
 `.env`).
 
