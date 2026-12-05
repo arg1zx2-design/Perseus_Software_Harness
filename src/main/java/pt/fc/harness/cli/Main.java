@@ -1,11 +1,13 @@
 package pt.fc.harness.cli;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import org.jline.terminal.Terminal;
 import picocli.CommandLine;
 import pt.fc.harness.exec.SystemProcessRunner;
 import pt.fc.harness.project.PerseusHome;
@@ -26,13 +28,42 @@ public final class Main {
     public static void main(String[] args) {
         PrintWriter out = new PrintWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8), true);
         PrintWriter err = new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8), true);
-        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         boolean interactive = System.console() != null;
         boolean color = colorAllowed(interactive, System.getenv("NO_COLOR"));
         PerseusHome home = PerseusHome.detect(System.getenv("PERSEUS_HOME"), Path.of(""));
         Path mavenCache = Path.of(System.getProperty("user.home"), ".cache", "perseus", "m2");
         Context context = new Context(home, new SystemProcessRunner(), System.getenv(), mavenCache);
-        System.exit(run(args, new Io(in, out, err, interactive, color), context));
+        Terminal terminal = args.length == 0 && interactive ? openTerminal() : null;
+        int code;
+        if (terminal == null) {
+            BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+            code = run(args, new Io(in, out, err, interactive, color), context);
+        } else {
+            // Tudo o que o utilizador escreve passa pelo terminal da JLine, incluindo as respostas
+            // às perguntas dos comandos (ex.: autorizar uma escrita do agente).
+            BufferedReader in = new BufferedReader(terminal.reader());
+            Io io = new Io(in, out, err, interactive, color, new TerminalLineSource(terminal));
+            code = run(args, io, context);
+            closeQuietly(terminal);
+        }
+        System.exit(code);
+    }
+
+    /** Prepara o terminal com setas e histórico; se não for possível, o terminal interativo funciona sem eles. */
+    private static Terminal openTerminal() {
+        try {
+            return TerminalLineSource.openSystemTerminal();
+        } catch (IOException | IllegalStateException e) {
+            return null;
+        }
+    }
+
+    private static void closeQuietly(Terminal terminal) {
+        try {
+            terminal.close();
+        } catch (IOException e) {
+            // O processo vai terminar; não há mais nada a fazer.
+        }
     }
 
     /**
@@ -65,7 +96,7 @@ public final class Main {
         cmd.setOut(io.out());
         cmd.setErr(io.err());
         if (args.length == 0) {
-            return new Shell(cmd, io.in(), io.out(), io.err(), io.color()).run();
+            return new Shell(cmd, io.lines(), io.out(), io.err(), io.color()).run();
         }
         return cmd.execute(args);
     }
@@ -78,7 +109,22 @@ public final class Main {
      * @param err destino das mensagens de erro
      * @param interactive {@code true} se há um terminal real (permite fazer perguntas)
      * @param color {@code true} para mostrar o nome "perseus" a amarelo no terminal interativo
+     * @param lines origem das linhas do terminal interativo (com setas e histórico num terminal real)
      */
-    record Io(BufferedReader in, PrintWriter out, PrintWriter err, boolean interactive, boolean color) {
+    record Io(BufferedReader in, PrintWriter out, PrintWriter err, boolean interactive, boolean color,
+            LineSource lines) {
+
+        /**
+         * Entrada simples, sem edição de linha: as linhas do terminal interativo vêm de {@code in}.
+         *
+         * @param in origem das linhas escritas pelo utilizador
+         * @param out destino da saída normal
+         * @param err destino das mensagens de erro
+         * @param interactive {@code true} se há um terminal real
+         * @param color {@code true} para mostrar o nome "perseus" a amarelo
+         */
+        Io(BufferedReader in, PrintWriter out, PrintWriter err, boolean interactive, boolean color) {
+            this(in, out, err, interactive, color, new ReaderLineSource(in, out));
+        }
     }
 }

@@ -1,8 +1,8 @@
 package pt.fc.harness.cli;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Set;
 import picocli.CommandLine;
 
 /**
@@ -15,39 +15,40 @@ final class Shell {
     private static final String YELLOW = "\u001B[33m";
     private static final String RESET = "\u001B[0m";
 
+    /** Palavras que fecham o terminal interativo ({@code quit} mantém-se por compatibilidade). */
+    static final Set<String> EXIT_WORDS = Set.of("exit", "q", "quit");
+
     private final CommandLine commandLine;
-    private final BufferedReader in;
+    private final LineSource lines;
     private final PrintWriter out;
     private final PrintWriter err;
     private final boolean color;
 
-    Shell(CommandLine commandLine, BufferedReader in, PrintWriter out, PrintWriter err, boolean color) {
+    Shell(CommandLine commandLine, LineSource lines, PrintWriter out, PrintWriter err, boolean color) {
         this.commandLine = commandLine;
-        this.in = in;
+        this.lines = lines;
         this.out = out;
         this.err = err;
         this.color = color;
     }
 
     /**
-     * Lê e executa comandos até o utilizador escrever {@code exit} ou {@code quit}, ou terminar a entrada.
+     * Lê e executa comandos até o utilizador escrever {@code exit} ou {@code q}, ou terminar a entrada.
      *
      * @return 0 se terminou normalmente, 1 se falhou a ler o terminal
      */
     int run() {
         out.println(brand() + " " + VersionProvider.current()
-                + ". Escreve 'help' para ver os comandos e 'exit' para sair.");
+                + ". Escreve 'help' para ver os comandos e 'exit' ou 'q' para sair.");
         try {
             while (true) {
-                out.print(brand() + "> ");
-                out.flush();
-                String line = in.readLine();
+                String line = lines.readLine(brand() + "> ");
                 if (line == null) {
                     out.println();
                     return 0;
                 }
                 String text = line.strip();
-                if ("exit".equals(text) || "quit".equals(text)) {
+                if (EXIT_WORDS.contains(text)) {
                     return 0;
                 }
                 if (!text.isEmpty()) {

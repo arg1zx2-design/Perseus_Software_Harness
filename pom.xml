@@ -19,6 +19,7 @@
     <picocli.version>4.7.6</picocli.version>
     <!-- JSON dos pedidos e respostas da Gemini API (Interactions API, chamada por java.net.http) -->
     <gson.version>2.15.0</gson.version>
+    <jline.version>4.7.0</jline.version>
     <!-- Limiares mínimos de cobertura (0.60 = 60%). Mudar só aqui. -->
     <jacoco.min.line.coverage>0.60</jacoco.min.line.coverage>
     <jacoco.min.branch.coverage>0.50</jacoco.min.branch.coverage>
@@ -46,6 +47,11 @@
       <groupId>com.google.code.gson</groupId>
       <artifactId>gson</artifactId>
       <version>${gson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.jline</groupId>
+      <artifactId>jline-reader</artifactId>
+      <version>${jline.version}</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

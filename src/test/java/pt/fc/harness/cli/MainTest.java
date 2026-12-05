@@ -103,6 +103,19 @@ class MainTest {
     }
 
     @Test
+    void shellStopsOnQ() {
+        assertEquals(EXIT_OK, runShell("q\nhelp\n"));
+        assertFalse(out.toString().contains("Utilização: perseus"));
+        assertTrue(out.toString().contains("'exit' ou 'q' para sair"));
+    }
+
+    @Test
+    void shellStopsOnExitWithSurroundingSpaces() {
+        assertEquals(EXIT_OK, runShell("  exit  \nhelp\n"));
+        assertFalse(out.toString().contains("Utilização: perseus"));
+    }
+
+    @Test
     void helpIsInPortuguese() {
         assertEquals(EXIT_OK, run("", "help"));
         String help = out.toString();
