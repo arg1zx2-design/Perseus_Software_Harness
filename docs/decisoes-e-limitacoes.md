@@ -43,6 +43,8 @@
 | 19 | PRs com "Create a merge commit", branches mantidos, histórico nunca reescrito | Squash; apagar branches | O enunciado pede o histórico completo com branches; cada commit fica rastreável |
 
 | 20 | CD por tag `v*` que publica uma Release | Sem CD; deploy automático | A ferramenta é distribuída a utilizadores, não instalada num servidor |
+| 21 | Setas e histórico no terminal interativo com a **JLine 4.7.0** | Implementar à mão; `rlwrap` | O Java não lê teclas como ↑ sem pôr o terminal em modo "raw", o que exige código nativo ou o comando `stty`; a JLine é a biblioteca padrão para isto (usada pelo Maven), sem outras dependências além dos seus 3 módulos. Versão 4.7.0 e não 4.7.1, que tinha menos de duas semanas |
+| 22 | Ajuda (`help`, `-h`, `-V`) toda em português | Manter os textos do picocli em inglês | Coerência com o resto da interface. Os textos gerados pelo picocli são traduzidos em `Ajuda.properties`; o `help` é um comando próprio porque o do picocli tem o parâmetro `COMMAND` fixo em inglês |
 
 ## Limitações conhecidas
 
@@ -72,6 +74,9 @@
 - No Free Tier os dados enviados podem ser usados pela Google.
 
 ### Geral
+- O histórico do terminal interativo não é guardado entre sessões (decisão de privacidade).
+- As mensagens de erro de uso geradas pelo picocli (por exemplo "Unmatched argument", "Missing
+  required option") continuam em inglês; a ajuda está toda em português.
 - Depois de um `git pull` é preciso recompilar (`./mvnw -q package -DskipTests`): o lançador corre
   o jar de `target/`, que não está no Git.
 - `perseus new` cria apenas projetos a partir do template incluído (Java 21, Maven).
